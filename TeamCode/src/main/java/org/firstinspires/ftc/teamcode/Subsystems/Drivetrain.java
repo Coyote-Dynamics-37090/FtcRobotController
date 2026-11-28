@@ -1,10 +1,8 @@
 package org.firstinspires.ftc.teamcode.Subsystems;
 
 import static com.pedropathing.ivy.commands.Commands.infinite;
-import static com.pedropathing.ivy.commands.Commands.instant;
 
 import com.bylazar.configurables.annotations.Configurable;
-import com.pedropathing.follower.Follower;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.math.Pose;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
@@ -17,10 +15,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.AngularVelocity;
-import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.robot.Robot;
-import org.firstinspires.ftc.teamcode.util.Alliance;
 
 @Configurable
 public class Drivetrain {
@@ -47,7 +42,7 @@ public class Drivetrain {
     double currentError;
     double lastTime;
     double currentTime;
-    ElapsedTime time;
+    ElapsedTime timer;
 
     double headingError;
     double targetHeading;
@@ -91,8 +86,8 @@ public class Drivetrain {
         targetHeading = 0;
         anglularVelo = 0;
         currentHeading = 0;
-        time = new ElapsedTime();
-        time.reset();
+        timer = new ElapsedTime();
+        timer.reset();
 
 
         frontLeft = robot.hardwareMap.get(DcMotorEx.class,"frontLeft");
@@ -127,14 +122,11 @@ public class Drivetrain {
 
 
         updateJoysticks();
-
-
         double turnPower=0;
 
         double currentHeading = getHeading();
         //follower.pose().heading();
-        currentTime = time.time();
-
+        currentTime = timer.time();
 
         if (Math.hypot(rx, ry) > 0.2) {
             //stick deadzone
@@ -142,13 +134,8 @@ public class Drivetrain {
             targetHeading = Math.atan2(-rx, ry);
             //calculate stick angle
         }
-
-
             headingError = AngleUnit.normalizeRadians(targetHeading - currentHeading);
-
             //calculate angle wrapping by normalizing head on [-pi, pi]
-
-
 
             double D = Kd * getAngularVelo();
             double P = headingError * Kp;
@@ -243,7 +230,7 @@ public class Drivetrain {
         telemetry.addData("frontR",frontRight.getPower());
         telemetry.addData("backL",backLeft.getPower());
         telemetry.addData("backR",backRight.getPower());
-        telemetry.addData("time",time.time());
+        telemetry.addData("time", timer.time());
         telemetry.update();
     }
     public Command periodic(){
