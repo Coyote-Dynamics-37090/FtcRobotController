@@ -20,7 +20,7 @@ public class Shooter {
 
     public static double  kP = 0;
     public static double  kV = 0;
-    public static double  kS = 0;
+    public static double  kS = -0.17;
     //flywheel PID coefficients
     private double flywheelVelocity = 0;
     public static double flywheelTarget = 0;
