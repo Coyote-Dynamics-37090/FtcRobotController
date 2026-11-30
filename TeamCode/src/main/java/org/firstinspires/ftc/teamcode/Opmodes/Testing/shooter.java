@@ -28,7 +28,7 @@ public class shooter extends LinearOpMode {
         Scheduler.reset();
         robot.shooter.init();
 
-        robot.shooter.periodic();
+        robot.shooter.periodic().schedule();
         // Wait for the game to start (driver presses START)
         telemetry.addData("Status", "Initialized");
         telemetry.update();

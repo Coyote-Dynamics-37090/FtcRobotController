@@ -75,7 +75,7 @@ public class Shooter {
         updateFlywheelVelocity();
         double currentVelocity =getFlywheelVelocity();
 
-        double power = ((kP*(flywheelTarget-currentVelocity))+(kV*flywheelTarget)+(kS*Math.signum(flywheelTarget)));
+        double power = ( (kP*(flywheelTarget-currentVelocity)) + (kV*flywheelTarget) + (kS* Math.signum(flywheelTarget) ));
         shooterRed.setPower(power);
         shooterBlack.setPower(power);
     }
