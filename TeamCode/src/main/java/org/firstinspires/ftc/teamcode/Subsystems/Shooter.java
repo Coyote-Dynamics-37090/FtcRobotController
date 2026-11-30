@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.Subsystems;
 
+import com.bylazar.configurables.annotations.Configurable;
+import com.bylazar.telemetry.JoinedTelemetry;
 import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
@@ -7,6 +9,7 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import org.firstinspires.ftc.teamcode.robot.Robot;
 import static com.pedropathing.ivy.commands.Commands.*;
 
+@Configurable
 public class Shooter {
 
 
@@ -15,21 +18,26 @@ public class Shooter {
     public final DcMotorEx shooterBlack;
     //motor definitions
 
-    public final static double  kP = 0;
-    public final static double  kV = 0;
-    public final static double  kS = 0;
+    public static double  kP = 0;
+    public static double  kV = 0;
+    public static double  kS = 0;
     //flywheel PID coefficients
     private double flywheelVelocity = 0;
-    private  double flywheelTarget = 0;
+    public static double flywheelTarget = 0;
     //flywheel target and velocity
 
-    private  double errorTolerance = 10;
+    private double errorTolerance = 10;
     //maximum error tolerance for flywheels
 
- private final double SHOOTING_SPEED = 0;
+    private final double SHOOTING_SPEED = 0;
+
+    private JoinedTelemetry telemetry;
 
 
-    public Shooter(Robot robot){
+    public Shooter(Robot robot, JoinedTelemetry telemetry){
+
+        this.telemetry = telemetry;
+
         shooterRed = robot.hardwareMap.get(DcMotorEx.class,"shooterRed");
         shooterBlack = robot.hardwareMap.get(DcMotorEx.class,"shooterBlack");
         //initialize motors
@@ -47,12 +55,11 @@ public class Shooter {
     public void setErrorTolerance(double tolerance){ errorTolerance = tolerance; }
     //getters and setters for error tolerance
     public double getFlywheelVelocity(){ return flywheelVelocity; }
-    public void setFlywheelVelocity(double speed){ flywheelVelocity = speed; }
-    //flywheel velocity getters/ setters
+
+    //flywheel velocity getter
     public void updateFlywheelVelocity(){
-        setFlywheelVelocity(
-                ( shooterBlack.getVelocity() + shooterRed.getVelocity() ) /2
-                );
+        flywheelVelocity = shooterBlack.getVelocity() * (60.0/28.0);
+        //convert ticks per second -> rpm
     }
     //update flywheel velocity as average velocity of both motors
 
@@ -76,16 +83,23 @@ public class Shooter {
 
     public void init(){
         shooterBlack.setPower(0);
+        shooterRed.setPower(0);
     }
 
-    public void flywheelset(){
+    public void flywheel_vset(){
         shooterRed.setVelocity(1200);
         shooterBlack.setVelocity(1200);
+        //fail-safe set-velocity command
+    }
+
+    public void telemetry(){
+        telemetry.addData("velocity",getFlywheelVelocity());
+        telemetry.addData("target velo", getFlywheelTarget());
     }
 
     public Command periodic(){
         return infinite(() -> {
-
+            updateFlywheelVelocity();
             updatePID();
         });
 

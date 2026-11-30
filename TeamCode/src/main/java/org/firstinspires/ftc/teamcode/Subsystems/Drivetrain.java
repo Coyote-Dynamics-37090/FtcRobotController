@@ -32,7 +32,9 @@ public class Drivetrain {
     public final Telemetry telemetry;
 
     public double x, y, rx, ry = 0;
-
+    // joystick variables
+    public static double drive_mult = 1;
+    // drive power multipiler
     private double currentPose = 0;
 
     public static double Kp = -0.3;
@@ -48,6 +50,8 @@ public class Drivetrain {
     double targetHeading;
     double anglularVelo;
     double currentHeading;
+
+    //variables for absolute heading control
 
     public enum DriveState{
         MANUAL,
@@ -68,6 +72,8 @@ public class Drivetrain {
 
        // follower = Constants.create(robot.hardwareMap);
 
+
+//TODO: switch for pinpoint
         imu = robot.hardwareMap.get(IMU.class,"imu");
 
         RevHubOrientationOnRobot orientation = new RevHubOrientationOnRobot(

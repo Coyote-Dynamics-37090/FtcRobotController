@@ -3,6 +3,8 @@ package org.firstinspires.ftc.teamcode.Opmodes.Auto;
 
 import static com.pedropathing.ivy.Scheduler.schedule;
 
+import com.bylazar.telemetry.JoinedTelemetry;
+import com.bylazar.telemetry.PanelsTelemetry;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
@@ -21,10 +23,14 @@ public class Main_auto extends LinearOpMode {
 
     boolean yes = true;
 
+    JoinedTelemetry joinedTelemetry = new JoinedTelemetry(
+            PanelsTelemetry.INSTANCE.getFtcTelemetry(),
+            telemetry);
+
     @Override
     public void runOpMode() {
 
-        Robot robot = new Robot(hardwareMap, gamepad1,telemetry);
+        Robot robot = new Robot(hardwareMap, gamepad1,joinedTelemetry);
 
         Scheduler.reset();
         robot.init();
@@ -46,7 +52,7 @@ public class Main_auto extends LinearOpMode {
 
         // run until the end of the match (driver presses STOP)
         while (opModeIsActive()) {
-            robot.shooter.flywheelset();
+
             auto.schedule();
 
 
