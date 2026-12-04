@@ -34,6 +34,16 @@ public class Shooter {
     private JoinedTelemetry telemetry;
 
 
+    //TODO: add modes for velocity: set, adjusting
+
+    private Mode mode = Mode.OFF;
+    private enum Mode{
+        OFF,
+        SET,
+        TRACK
+    }
+
+
     public Shooter(Robot robot, JoinedTelemetry telemetry){
 
         this.telemetry = telemetry;
@@ -80,27 +90,32 @@ public class Shooter {
         shooterBlack.setPower(power);
     }
 
-
     public void init(){
         shooterBlack.setPower(0);
         shooterRed.setPower(0);
-    }
-
-    public void flywheel_vset(){
-        shooterRed.setVelocity(1200);
-        shooterBlack.setVelocity(1200);
-        //fail-safe set-velocity command
     }
 
     public void telemetry(){
         telemetry.addData("velocity",getFlywheelVelocity());
         telemetry.addData("target velo", getFlywheelTarget());
     }
-
     public Command periodic(){
         return infinite(() -> {
             updateFlywheelVelocity();
-            updatePID();
+            switch (mode){
+                case OFF:
+                    shooterRed.setPower(0);
+                    shooterBlack.setPower(0);
+                    break;
+                case SET:
+                    updatePID();
+                    break;
+                case TRACK:
+                    //TODO: add odo-based velocity adjusting
+                    break;
+                default: mode = Mode.OFF;
+            }
+
         });
 
     }
