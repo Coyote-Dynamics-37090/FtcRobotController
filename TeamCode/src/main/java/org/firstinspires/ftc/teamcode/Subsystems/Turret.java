@@ -14,9 +14,9 @@ import static com.pedropathing.ivy.commands.Commands.*;
 public class Turret {
 
     //TODO: add more descriptive names for servos
-    public Servo lead1;
-    public Servo lead2;
-    public CRServo rotate;
+    private Servo lead1;
+    private Servo lead2;
+    private CRServo turret;
     //might be cr instead of normal?
     public AnalogInput armEncoder;
 
@@ -40,7 +40,7 @@ public class Turret {
         //TODO: put in actual config names
         lead1 = robot.hardwareMap.get(Servo.class, "lead1");
         lead2 = robot.hardwareMap.get(Servo.class, "lead2");
-        rotate = robot.hardwareMap.get(CRServo.class, "rotate");
+        turret = robot.hardwareMap.get(CRServo.class, "rotate");
         armEncoder = robot.hardwareMap.get(AnalogInput.class,"placeholder");
 
     }
@@ -63,7 +63,7 @@ public class Turret {
 
             switch (mode){
                 case OFF:
-                    rotate.setPower(0);
+                    turret.setPower(0);
                     break;
                 case SET:
                     break;
