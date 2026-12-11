@@ -8,6 +8,8 @@ import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.teamcode.robot.Robot;
+import org.firstinspires.ftc.teamcode.util.AbsoluteAnalogEncoder;
+
 import static com.pedropathing.ivy.commands.Commands.*;
 
 @Configurable
@@ -18,7 +20,8 @@ public class Turret {
     private Servo lead2;
     private CRServo turret;
     //might be cr instead of normal?
-    public AnalogInput armEncoder;
+    public AnalogInput encoder;
+    public AbsoluteAnalogEncoder armEncoder;
 
     private JoinedTelemetry telemetry;
 
@@ -28,6 +31,8 @@ public class Turret {
     public static double kP = 0;
     public static double kI = 0;
     public static  double kD = 0;
+
+    public double  offsetAngle = 0;
 
     public enum Mode{
         OFF,
@@ -41,16 +46,26 @@ public class Turret {
         lead1 = robot.hardwareMap.get(Servo.class, "lead1");
         lead2 = robot.hardwareMap.get(Servo.class, "lead2");
         turret = robot.hardwareMap.get(CRServo.class, "rotate");
-        armEncoder = robot.hardwareMap.get(AnalogInput.class,"placeholder");
-
+        encoder = robot.hardwareMap.get(AnalogInput.class,"placeholder");
+        armEncoder = new AbsoluteAnalogEncoder(encoder);
     }
+
+
 
 
     public void init(){
         //TODO: add starting behavior
-        //might make a state instead of an init function
+        //might make a state change instead of an actually handling that here
     }
 
+
+    public double getRawAngle(){
+        return armEncoder.getCurrentPosition();
+    }
+
+    public double getAngle(){
+        return getRawAngle() + offsetAngle;
+    }
 
     public void telemetry(){
 
