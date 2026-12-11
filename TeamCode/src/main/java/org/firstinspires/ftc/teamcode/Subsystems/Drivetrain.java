@@ -238,7 +238,6 @@ public class Drivetrain {
         telemetry.addData("backL",backLeft.getPower());
         telemetry.addData("backR",backRight.getPower());
         telemetry.addData("time", timer.time());
-        telemetry.update();
     }
     public Command periodic(){
 
