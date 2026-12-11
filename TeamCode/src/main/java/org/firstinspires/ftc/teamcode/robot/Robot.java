@@ -1,6 +1,8 @@
 package org.firstinspires.ftc.teamcode.robot;
 
 import com.bylazar.telemetry.JoinedTelemetry;
+import com.pedropathing.follower.Follower;
+import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
@@ -8,6 +10,10 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.Subsystems.Drivetrain;
 import org.firstinspires.ftc.teamcode.Subsystems.Intake;
 import org.firstinspires.ftc.teamcode.Subsystems.Shooter;
+import org.firstinspires.ftc.teamcode.pedro.Constants;
+
+//if not using all subsystems(e.g. testing opmode for only one subsystem)
+// individually call each init, periodic and telemetry
 
 public class Robot {
 
@@ -17,6 +23,7 @@ public class Robot {
     public Drivetrain drivetrain;
     public Intake intake;
     public Shooter shooter;
+    public Follower follower;
 
     //declare subsystems
 
@@ -25,6 +32,7 @@ public class Robot {
         this.gamepad = gamepad;
         this.telemetry = telemetry;
 
+        follower = Constants.create(hardwareMap);
         // pass in hardware map and gamepad from opmode
         drivetrain = new Drivetrain(this, gamepad, telemetry);
         intake = new Intake(this);
@@ -33,21 +41,45 @@ public class Robot {
 
     }
 
+    //init states for all subsystems
     public void init(){
         drivetrain.init();
         intake.init();
         shooter.init();
     }
-    //activate initial states of all subsystems
 
+
+    public Pose getRobotPose(){
+        return follower.pose();
+    }
+
+    public double getRobotX(){
+        return follower.pose().x();
+    }
+
+    public double getRobotY(){
+        return follower.pose().y();
+    }
+
+    //lowk not a very good name but I don't care
+    //schedules all subsystem periodic functions
     public void periodic(){
         drivetrain.periodic().schedule();
 
         shooter.periodic().schedule();
     }
 
+    //this one is actually stuff that need to update every loop
+    public void update(){
+        follower.update();
+        telemetry();
+    }
+
+    //telemetry for all necessary subsystems
+    // placed in update so it auto updates
     public void telemetry(){
         shooter.telemetry();
+        drivetrain.telemetry();
         telemetry.update();
     }
 }
