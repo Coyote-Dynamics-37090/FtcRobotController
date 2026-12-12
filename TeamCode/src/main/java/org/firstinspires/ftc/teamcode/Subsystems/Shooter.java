@@ -5,6 +5,7 @@ import com.bylazar.telemetry.JoinedTelemetry;
 import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
 import org.firstinspires.ftc.teamcode.robot.Robot;
 import static com.pedropathing.ivy.commands.Commands.*;
@@ -14,8 +15,8 @@ public class Shooter {
 
 
 
-    public final DcMotorEx shooterRed;
-    public final DcMotorEx shooterBlack;
+    public final DcMotorEx shooterRight;
+    public final DcMotorEx shooterLeft;
     //motor definitions
 
     public static double  kP = 0;
@@ -33,6 +34,8 @@ public class Shooter {
 
     private JoinedTelemetry telemetry;
 
+    public Robot robot;
+
 
     //TODO: add modes for velocity: set, adjusting
 
@@ -48,15 +51,18 @@ public class Shooter {
 
         this.telemetry = telemetry;
 
-        shooterRed = robot.hardwareMap.get(DcMotorEx.class,"shooterRed");
-        shooterBlack = robot.hardwareMap.get(DcMotorEx.class,"shooterBlack");
+        shooterRight = robot.hardwareMap.get(DcMotorEx.class,"shooterRed");
+        shooterLeft = robot.hardwareMap.get(DcMotorEx.class,"shooterBlack");
         //initialize motors
 
-        shooterRed.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
-        shooterBlack.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+        shooterRight.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+        shooterLeft.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
 
-        shooterRed.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        shooterBlack.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        shooterRight.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        shooterLeft.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+
+        shooterLeft.setDirection(DcMotorSimple.Direction.REVERSE);
+        this.robot = robot;
 
         //set motor zero power behaviors / modes
     }
@@ -68,7 +74,7 @@ public class Shooter {
 
     //flywheel velocity getter
     public void updateFlywheelVelocity(){
-        flywheelVelocity = shooterBlack.getVelocity() * (60.0/28.0);
+        flywheelVelocity = shooterLeft.getVelocity() * (60.0/28.0);
         //convert ticks per second -> rpm
     }
     //update flywheel velocity as average velocity of both motors
@@ -86,13 +92,13 @@ public class Shooter {
         double currentVelocity =getFlywheelVelocity();
 
         double power = ( (kP*(flywheelTarget-currentVelocity)) + (kV*flywheelTarget) + (kS* Math.signum(flywheelTarget) ));
-        shooterRed.setPower(power);
-        shooterBlack.setPower(power);
+        shooterRight.setPower(power);
+        shooterLeft.setPower(power);
     }
 
     public void init(){
-        shooterBlack.setPower(0);
-        shooterRed.setPower(0);
+        shooterLeft.setPower(0);
+        shooterRight.setPower(0);
     }
 
     public void telemetry(){
@@ -104,8 +110,8 @@ public class Shooter {
             updateFlywheelVelocity();
             switch (mode){
                 case OFF:
-                    shooterRed.setPower(0);
-                    shooterBlack.setPower(0);
+                    shooterRight.setPower(0);
+                    shooterLeft.setPower(0);
                     break;
                 case SET:
                     updatePID();
