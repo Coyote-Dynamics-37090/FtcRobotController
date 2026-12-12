@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.Subsystems;
 
 import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.teamcode.robot.Robot;
@@ -11,8 +12,8 @@ import static com.pedropathing.ivy.groups.Groups.sequential;
 
 public class Intake {
 
-    public final DcMotor intakeB;
-    public final DcMotor intakeR;
+    public final DcMotorEx intakeB;
+    public final DcMotorEx intakeR;
     public final Servo ISwitcher;
 
     private final double INTAKE_POWER = 1;
@@ -25,8 +26,8 @@ public class Intake {
     //TODO: add switcher and make flat when normal intaking, one side when intake is running
 
     public Intake(Robot robot){
-        intakeB = robot.hardwareMap.get(DcMotor.class,"intakeB");
-        intakeR = robot.hardwareMap.get(DcMotor.class,"intakeR");
+        intakeB = robot.hardwareMap.get(DcMotorEx.class,"intakeB");
+        intakeR = robot.hardwareMap.get(DcMotorEx.class,"intakeR");
         ISwitcher = robot.hardwareMap.get(Servo.class,"ISwitcher");
     }
 
