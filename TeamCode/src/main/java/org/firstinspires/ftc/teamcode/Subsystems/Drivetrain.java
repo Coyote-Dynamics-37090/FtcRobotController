@@ -50,6 +50,8 @@ public class Drivetrain {
     double targetHeading;
     double anglularVelo;
     double currentHeading;
+    boolean isFirstLoop;
+
 
     //variables for absolute heading control
 
@@ -77,7 +79,7 @@ public class Drivetrain {
         imu = robot.hardwareMap.get(IMU.class,"imu");
 
         RevHubOrientationOnRobot orientation = new RevHubOrientationOnRobot(
-                RevHubOrientationOnRobot.LogoFacingDirection.RIGHT,
+                RevHubOrientationOnRobot.LogoFacingDirection.LEFT,
                 RevHubOrientationOnRobot.UsbFacingDirection.UP
         );
 
@@ -92,6 +94,7 @@ public class Drivetrain {
         targetHeading = 0;
         anglularVelo = 0;
         currentHeading = 0;
+        isFirstLoop = true;
         timer = new ElapsedTime();
         timer.reset();
 
@@ -127,12 +130,14 @@ public class Drivetrain {
     public void fieldCentric(){
 
 
+        double dt = timer.seconds();
+        timer.reset();
         updateJoysticks();
         double turnPower=0;
 
         double currentHeading = getHeading();
         //follower.pose().heading();
-        currentTime = timer.time();
+
 
         if (Math.hypot(rx, ry) > 0.2) {
             //stick deadzone
@@ -143,7 +148,11 @@ public class Drivetrain {
             headingError = AngleUnit.normalizeRadians(targetHeading - currentHeading);
             //calculate angle wrapping by normalizing head on [-pi, pi]
 
-            double D = Kd * getAngularVelo();
+            double derivative = 0;
+            if(!isFirstLoop && dt >0){
+                derivative = getAngularVelo() / dt;
+            }
+            double D = Kd * derivative;
             double P = headingError * Kp;
 
             turnPower = P + D;
@@ -190,7 +199,6 @@ public class Drivetrain {
     public void setPose(Pose pose) {
        // follower.setPose(pose);
     }
-
 
     public void updateJoysticks(){
         rx = gamepad.right_stick_x;
