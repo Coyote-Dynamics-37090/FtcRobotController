@@ -10,10 +10,11 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.robot.Robot;
+import org.firstinspires.ftc.teamcode.util.Alliance;
 
 
 @TeleOp
-public class Main_Tele extends LinearOpMode {
+public class Tele_Blue extends LinearOpMode {
 
     JoinedTelemetry joinedTelemetry = new JoinedTelemetry(
             PanelsTelemetry.INSTANCE.getFtcTelemetry(),
@@ -25,6 +26,8 @@ public class Main_Tele extends LinearOpMode {
     public void runOpMode() {
 
         Robot robot = new Robot(hardwareMap, gamepad1,joinedTelemetry);
+
+        Alliance.Alliance = Alliance.alliance.BLUE;
 
         Scheduler.reset();
         robot.init();
@@ -41,6 +44,7 @@ public class Main_Tele extends LinearOpMode {
 
         // run until the end of the match (driver presses STOP)
         while (opModeIsActive()) {
+
 
 
 
