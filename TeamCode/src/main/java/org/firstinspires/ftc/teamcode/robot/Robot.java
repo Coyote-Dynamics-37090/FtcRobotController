@@ -10,6 +10,7 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.Subsystems.Drivetrain;
 import org.firstinspires.ftc.teamcode.Subsystems.Intake;
 import org.firstinspires.ftc.teamcode.Subsystems.Shooter;
+import org.firstinspires.ftc.teamcode.Subsystems.Turret;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 //if not using all subsystems(e.g. testing opmode for only one subsystem)
@@ -24,6 +25,8 @@ public class Robot {
     public Intake intake;
     public Shooter shooter;
     public Follower follower;
+    public Turret turret;
+    public final Robot robot;
 
     //declare subsystems
 
@@ -32,11 +35,14 @@ public class Robot {
         this.gamepad = gamepad;
         this.telemetry = telemetry;
 
+        robot = this;
+
         follower = Constants.create(hardwareMap);
         // pass in hardware map and gamepad from opmode
         drivetrain = new Drivetrain(this, gamepad, telemetry);
         intake = new Intake(this);
         shooter = new Shooter(this,telemetry);
+        turret = new Turret(this,telemetry);
         //initialize subsystems
 
     }
@@ -60,12 +66,15 @@ public class Robot {
     public double getRobotY(){
         return follower.pose().y();
     }
+    public double getRobotHeading(){
+        return follower.pose().heading();
+    }
 
     //lowk not a very good name but I don't care
     //schedules all subsystem periodic functions
     public void periodic(){
         drivetrain.periodic().schedule();
-
+        turret.periodic();
         shooter.periodic().schedule();
     }
 
