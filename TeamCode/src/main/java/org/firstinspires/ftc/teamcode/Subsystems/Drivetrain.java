@@ -37,8 +37,8 @@ public class Drivetrain {
     // drive power multipiler
     private double currentPose = 0;
 
-    public static double Kp = -0.3;
-    public static double Kd = 0;
+    public static double Kp = -0.9;
+    public static double Kd = 0.08;
     //coefficients for absolute heading control
     double lastError;
     double currentError;
@@ -58,7 +58,8 @@ public class Drivetrain {
     public enum DriveState{
         MANUAL,
         HOLD,
-        FOLLOW
+        FOLLOW,
+        AUTO
     }
 
 
@@ -85,6 +86,8 @@ public class Drivetrain {
 
         IMU.Parameters parameters = new IMU.Parameters(orientation);
         imu.initialize(parameters);
+
+        imu.resetYaw();
 
         headingError = 0;
         lastError = 0;
@@ -150,7 +153,7 @@ public class Drivetrain {
 
             double derivative = 0;
             if(!isFirstLoop && dt >0){
-                derivative = getAngularVelo() / dt;
+                derivative = getAngularVelo();
             }
             double D = Kd * derivative;
             double P = headingError * Kp;
@@ -235,6 +238,10 @@ public class Drivetrain {
     }
 
 
+    public void forward(){
+        setDriveState(DriveState.AUTO);
+    }
+
     public void telemetry(){
         telemetry.addData("x", x);
         telemetry.addData("y",y);
@@ -289,6 +296,8 @@ public class Drivetrain {
                     }
                     //check for joystick interference
                     break;
+                case AUTO:
+
                 default: setDriveState(DriveState.MANUAL);
             }
 
