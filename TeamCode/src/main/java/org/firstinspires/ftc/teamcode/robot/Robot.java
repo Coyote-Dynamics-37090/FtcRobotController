@@ -74,7 +74,7 @@ public class Robot {
     //schedules all subsystem periodic functions
     public void periodic(){
         drivetrain.periodic().schedule();
-        turret.periodic();
+        turret.periodic().schedule();
         shooter.periodic().schedule();
     }
 
@@ -87,6 +87,7 @@ public class Robot {
     //telemetry for all necessary subsystems
     // placed in update so it auto updates
     public void telemetry(){
+        telemetry.addData("switch side", robot.intake.side);
         shooter.telemetry();
         drivetrain.telemetry();
         telemetry.update();
