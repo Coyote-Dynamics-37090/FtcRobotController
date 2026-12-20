@@ -19,10 +19,17 @@ public class Intake {
     private final double INTAKE_POWER = 1;
     private final double OUTAKE_POWER = -1;
 
-    public double SB = 0.58;
-    public double SR = 0;
-    public double SM = .36;
+    public double SB = .22;
+    public double SR = 0.71;
+    public double SM = .47;
 
+    public enum switcherSide{
+        BLACK,
+        RED,
+        FLAT
+    }
+
+    public switcherSide side = switcherSide.FLAT;
     //TODO: add switcher and make flat when normal intaking, one side when intake is running
 
     public Intake(Robot robot){
@@ -59,7 +66,7 @@ public class Intake {
         return parallel(intakeROff(), intakeBOff());
     }
     public Command intakeIn() {
-        return parallel(intakeRIn(), intakeBOut());
+        return parallel(intakeRIn(), intakeBOut(),switcherMid());
     }
 
 
