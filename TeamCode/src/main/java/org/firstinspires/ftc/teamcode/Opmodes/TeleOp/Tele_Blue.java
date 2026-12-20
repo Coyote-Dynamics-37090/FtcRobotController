@@ -9,6 +9,7 @@ import com.pedropathing.ivy.Scheduler;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
+import org.firstinspires.ftc.teamcode.Subsystems.Drivetrain;
 import org.firstinspires.ftc.teamcode.robot.Robot;
 import org.firstinspires.ftc.teamcode.util.Alliance;
 
@@ -31,6 +32,7 @@ public class Tele_Blue extends LinearOpMode {
 
         Scheduler.reset();
         robot.init();
+        robot.drivetrain.setDriveState(Drivetrain.DriveState.MANUAL);
         robot.periodic();
 
         // Wait for the game to start (driver presses START)
