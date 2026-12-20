@@ -19,12 +19,10 @@ public class Turret {
     //TODO: add more descriptive names for servos
 
     private final double TICK_PER_REV = 8192 * 10;
-    private double errorTol = 10;
-    private Servo hood1;
-    private Servo hood2;
-    private CRServo turret;
-    //might be cr instead of normal?
+    private double errorTol = Math.toRadians(10);
 
+   // private CRServo turret;
+    //might be cr instead of normal?
     private JoinedTelemetry telemetry;
 
 
@@ -37,10 +35,11 @@ public class Turret {
     public static double kD = 0;
     public static double kV = 0;
     public static double kS = 0;
+    double staticFF = 0;
     public double lastTime = 0;
     public double lastError = 0;
     public double currentTime = 0;
-    public boolean isFirstLoop;
+
 
 
 
@@ -64,16 +63,15 @@ public class Turret {
         this.robot = robot;
 
         //TODO: put in actual config names
-        hood1 = robot.hardwareMap.get(Servo.class, "lead1");
-        hood2 = robot.hardwareMap.get(Servo.class, "lead2");
-        turret = robot.hardwareMap.get(CRServo.class, "rotate");
+
+      //  turret = robot.hardwareMap.get(CRServo.class, "rotate");
 
 
         timer = new ElapsedTime();
         timer.reset();
         trackAngle = 0;
         currentAngle = 0;
-        isFirstLoop = true;
+
 
         mode = Mode.OFF;
 
@@ -95,14 +93,14 @@ public class Turret {
         offsetAngle -= 0.04;
     }
 
-    
+
     public void setMode(Mode mode){
         Turret.mode = mode;
     }
 
     //HAVE TO USE ENCODER MOTOR OBJECT FOR EXTERNAL ENCODER
     public double getRawAngle(){
-        return robot.intake.intakeB.getCurrentPosition() / TICK_PER_REV/ (2 * Math.PI);
+        return AngleUnit.normalizeRadians((robot.intake.intakeB.getCurrentPosition() / TICK_PER_REV) * (2 * Math.PI));
     }
 
     public double getAngle(){
@@ -131,24 +129,22 @@ public class Turret {
     }
 
     public void updatePID(){
-        double dt = timer.seconds();
-        timer.reset();
         currentAngle = getAngle();
-        double error = trackAngle - currentAngle;
+        double error = AngleUnit.normalizeRadians( trackAngle - currentAngle);
 
         double derivative = 0;
-        if(!isFirstLoop && dt != 0){
-            derivative = robot.intake.intakeB.getVelocity(AngleUnit.RADIANS)/dt;
-        }
+
+            derivative = robot.intake.intakeB.getVelocity();
 
         double P = kP * error;
-        double D = kD * derivative;//TODO
+        double D = -kD * derivative;//TODO
 
         double angularFF = -kV * robot.follower.velocity().omega;
-        double staticFF = kS * Math.signum(error);
-
+        if(Math.abs(error) > errorTol) {
+            staticFF = kS * Math.signum(error);
+        }
         double power = P + D + angularFF + staticFF;
-        turret.setPower(power);
+       // turret.setPower(power);
 
 
 
@@ -160,13 +156,13 @@ public class Turret {
 
             switch (mode){
                 case OFF:
-                    turret.setPower(0);
+                 //   turret.setPower(0);
                     break;
                 case SET:
                     break;
                 case TRACK:
                     updateTrackAngle();
-
+                    updatePID();
                     break;
                 default: mode = Mode.OFF;
             }
