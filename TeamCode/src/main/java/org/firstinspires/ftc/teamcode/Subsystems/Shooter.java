@@ -6,6 +6,7 @@ import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
 
 import org.firstinspires.ftc.teamcode.robot.Robot;
 import static com.pedropathing.ivy.commands.Commands.*;
@@ -19,12 +20,14 @@ public class Shooter {
     public final DcMotorEx shooterLeft;
     //motor definitions
 
-    public static double  kP = 0;
-    public static double  kV = 0;
-    public static double  kS = -0.17;
+
+
+    public static double  kP = -0.000003;
+    public static double  kV = -0.000193;
+    public static double  kS = -0.12;
     //flywheel PID coefficients
     private double flywheelVelocity = 0;
-    public static double flywheelTarget = 0;
+    public static double flywheelTarget = 5200;
     //flywheel target and velocity
 
     private double errorTolerance = 10;
@@ -35,12 +38,13 @@ public class Shooter {
     private JoinedTelemetry telemetry;
 
     public Robot robot;
+    VoltageSensor voltageSensor;
 
 
     //TODO: add modes for velocity: set, adjusting
 
-    private Mode mode = Mode.OFF;
-    private enum Mode{
+    public Mode mode;
+    public enum Mode{
         OFF,
         SET,
         TRACK
@@ -51,9 +55,11 @@ public class Shooter {
 
         this.telemetry = telemetry;
 
-        shooterRight = robot.hardwareMap.get(DcMotorEx.class,"shooterRed");
-        shooterLeft = robot.hardwareMap.get(DcMotorEx.class,"shooterBlack");
+        shooterRight = robot.hardwareMap.get(DcMotorEx.class,"shooterRight");
+        shooterLeft = robot.hardwareMap.get(DcMotorEx.class,"shooterLeft");
         //initialize motors
+
+        voltageSensor = robot.hardwareMap.voltageSensor.iterator().next();
 
         shooterRight.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         shooterLeft.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
@@ -61,9 +67,11 @@ public class Shooter {
         shooterRight.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         shooterLeft.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
-        shooterLeft.setDirection(DcMotorSimple.Direction.REVERSE);
+        shooterLeft.setDirection(DcMotorSimple.Direction.FORWARD);
+        shooterRight.setDirection(DcMotorSimple.Direction.REVERSE);
         this.robot = robot;
 
+        mode = Mode.OFF;
         //set motor zero power behaviors / modes
     }
 
@@ -89,10 +97,11 @@ public class Shooter {
 
     public void updatePID(){
         updateFlywheelVelocity();
+        double volts = voltageSensor.getVoltage();
         double currentVelocity =getFlywheelVelocity();
 
-        double power = ( (kP*(flywheelTarget-currentVelocity)) + (kV*flywheelTarget) + (kS* Math.signum(flywheelTarget) ));
-        shooterRight.setPower(power);
+        double power = ( (kP*(-flywheelTarget-currentVelocity)) + (kV*-flywheelTarget) + (kS* Math.signum(-flywheelTarget) ));
+        shooterRight.setPower(-power);
         shooterLeft.setPower(power);
     }
 
