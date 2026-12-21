@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.Subsystems;
 import static com.pedropathing.ivy.commands.Commands.infinite;
 
 import com.bylazar.configurables.annotations.Configurable;
+import com.bylazar.telemetry.JoinedTelemetry;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.math.Pose;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
@@ -29,7 +30,7 @@ public class Drivetrain {
     IMU imu;
    // public final Follower follower;
     public final Gamepad gamepad;
-    public final Telemetry telemetry;
+    public final JoinedTelemetry telemetry;
 
     public double x, y, rx, ry = 0;
     // joystick variables
@@ -66,7 +67,7 @@ public class Drivetrain {
     private DriveState driveState = DriveState.MANUAL;
 
 
-    public Drivetrain(Robot robot, Gamepad gamepad, Telemetry telemetry){
+    public Drivetrain(Robot robot, Gamepad gamepad, JoinedTelemetry telemetry){
 
         this.gamepad = gamepad;
         //pass in gamepad from robot

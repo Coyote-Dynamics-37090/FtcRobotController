@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.Subsystems;
 
+import com.bylazar.telemetry.JoinedTelemetry;
 import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
@@ -28,6 +29,7 @@ public class Intake {
         RED,
         FLAT
     }
+    private JoinedTelemetry telemetry;
 
     public switcherSide side = switcherSide.FLAT;
     //TODO: add switcher and make flat when normal intaking, one side when intake is running
@@ -36,6 +38,7 @@ public class Intake {
         intakeB = robot.hardwareMap.get(DcMotorEx.class,"intakeB");
         intakeR = robot.hardwareMap.get(DcMotorEx.class,"intakeR");
         ISwitcher = robot.hardwareMap.get(Servo.class,"ISwitcher");
+        telemetry = robot.telemetry;
     }
 
     public Command intakeBIn() {
@@ -115,4 +118,9 @@ public class Intake {
         intakeR.setPower(0);
         switcherMid().schedule();
     }
+
+    public void telemetry(){
+        telemetry.addData("switch side",side);
+    }
+
 }

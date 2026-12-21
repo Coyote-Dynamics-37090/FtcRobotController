@@ -11,6 +11,8 @@ import com.qualcomm.robotcore.hardware.VoltageSensor;
 import org.firstinspires.ftc.teamcode.robot.Robot;
 import static com.pedropathing.ivy.commands.Commands.*;
 
+import com.qualcomm.robotcore.util.Range;
+
 @Configurable
 public class Shooter {
 
@@ -38,7 +40,7 @@ public class Shooter {
     private JoinedTelemetry telemetry;
 
     public Robot robot;
-    VoltageSensor voltageSensor;
+
 
 
     //TODO: add modes for velocity: set, adjusting
@@ -59,7 +61,7 @@ public class Shooter {
         shooterLeft = robot.hardwareMap.get(DcMotorEx.class,"shooterLeft");
         //initialize motors
 
-        voltageSensor = robot.hardwareMap.voltageSensor.iterator().next();
+
 
         shooterRight.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         shooterLeft.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
@@ -75,17 +77,20 @@ public class Shooter {
         //set motor zero power behaviors / modes
     }
 
+
+
     public double getErrorTolerance(){ return errorTolerance; }
     public void setErrorTolerance(double tolerance){ errorTolerance = tolerance; }
     //getters and setters for error tolerance
     public double getFlywheelVelocity(){ return flywheelVelocity; }
 
-    //flywheel velocity getter
     public void updateFlywheelVelocity(){
         flywheelVelocity = shooterLeft.getVelocity() * (60.0/28.0);
         //convert ticks per second -> rpm
     }
     //update flywheel velocity as average velocity of both motors
+
+
 
     public double getFlywheelTarget(){ return  flywheelTarget; }
     public void setFlywheelTarget(double target){ flywheelTarget = target; }
@@ -95,12 +100,21 @@ public class Shooter {
         return getFlywheelVelocity() >= getFlywheelTarget() - getErrorTolerance();
     }
 
+
+
+
     public void updatePID(){
         updateFlywheelVelocity();
-        double volts = voltageSensor.getVoltage();
+
         double currentVelocity =getFlywheelVelocity();
 
-        double power = ( (kP*(-flywheelTarget-currentVelocity)) + (kV*-flywheelTarget) + (kS* Math.signum(-flywheelTarget) ));
+        double KS = kS* Math.signum(-flywheelTarget);
+        double KV = kV*-flywheelTarget;
+        double KP = kP*( -flywheelTarget - currentVelocity);
+
+        double rawPower = KS + KV + KP;
+
+        double power = Range.clip(rawPower/robot.getVolts(),-1,1);
         shooterRight.setPower(-power);
         shooterLeft.setPower(power);
     }

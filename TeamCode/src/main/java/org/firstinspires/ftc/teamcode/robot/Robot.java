@@ -5,6 +5,7 @@ import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.Subsystems.Drivetrain;
@@ -27,7 +28,7 @@ public class Robot {
     public Follower follower;
     public Turret turret;
     public final Robot robot;
-
+    public VoltageSensor voltageSensor;
     //declare subsystems
 
     public Robot(HardwareMap hardwareMap, Gamepad gamepad, JoinedTelemetry telemetry){
@@ -44,6 +45,8 @@ public class Robot {
         shooter = new Shooter(this,telemetry);
         turret = new Turret(this,telemetry);
         //initialize subsystems
+
+        voltageSensor = hardwareMap.voltageSensor.iterator().next();
 
     }
 
@@ -70,6 +73,10 @@ public class Robot {
         return follower.pose().heading();
     }
 
+
+    public double getVolts(){
+        return voltageSensor.getVoltage();
+    }
     //lowk not a very good name but I don't care
     //schedules all subsystem periodic functions
     public void periodic(){
@@ -87,7 +94,6 @@ public class Robot {
     //telemetry for all necessary subsystems
     // placed in update so it auto updates
     public void telemetry(){
-        telemetry.addData("switch side", robot.intake.side);
         shooter.telemetry();
         drivetrain.telemetry();
         telemetry.update();
