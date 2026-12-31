@@ -24,9 +24,9 @@ public class Shooter {
 
 
 
-    public static double  kP = -0.000003;
-    public static double  kV = -0.000193;
-    public static double  kS = -0.12;
+    public static double  kP = 0.000037;
+    public static double  kV = -0.002052;
+    public static double  kS = -1.19;
     //flywheel PID coefficients
     private double flywheelVelocity = 0;
     public static double flywheelTarget = 5200;
